@@ -1,0 +1,17 @@
+{
+  "name": "Recetario Vivo — Cocina Mexicana Interactiva",
+  "short_name": "Recetario Vivo",
+  "description": "Recetas bilingües económicas y nutritivas con flipbook interactivo, despensa y asistente de voz.",
+  "lang": "es-MX",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "orientation": "portrait-primary",
+  "categories": ["food", "lifestyle", "education"],
+  "shortcuts": [
+    { "name": "Explorar Recetas", "url": "/recetas", "description": "Buscar recetas por ingrediente o presupuesto" },
+    { "name": "Cocinar con Voz", "url": "/voz", "description": "Modo manos libres paso a paso" },
+    { "name": "Flipbook Interactivo", "url": "/libro", "description": "Abrir el libro animado" }
+  ]
+}

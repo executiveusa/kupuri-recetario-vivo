@@ -38,6 +38,12 @@ export const metadata: Metadata = {
     "Leanne Brown",
   ],
   authors: [{ name: "Recetario Vivo" }],
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Recetario Vivo",
+  },
   openGraph: {
     title: "Recetario Vivo — Come Bien con 70 Pesos al Día",
     description:

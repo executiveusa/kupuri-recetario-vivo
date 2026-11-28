@@ -31,12 +31,24 @@ export default function AwwwardsCookbookHero() {
       className="relative min-h-screen w-full bg-[#050505] overflow-hidden"
       aria-label="Recetario Vivo: Come Bien con 70 Pesos al Día"
     >
-      {/* Subtle radial glow */}
+      {/* Awwwards Editorial Backdrop: La Mesa Viva */}
       <div
         className="pointer-events-none absolute inset-0"
         aria-hidden="true"
       >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-[radial-gradient(ellipse_at_center,rgba(196,71,45,0.06)_0%,transparent_70%)]" />
+        <motion.img
+          src="/media/hero-mesa-viva.webp"
+          alt=""
+          width={1376}
+          height={768}
+          initial={prefersReduced ? { scale: 1, opacity: 0.48 } : { scale: 1.06, opacity: 0 }}
+          animate={{ scale: 1, opacity: 0.48 }}
+          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full w-full object-cover object-right"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/85 to-[#050505]/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/45" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-[radial-gradient(ellipse_at_center,rgba(196,71,45,0.09)_0%,transparent_70%)]" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20 min-h-screen flex flex-col">
@@ -44,19 +56,24 @@ export default function AwwwardsCookbookHero() {
         <div className="flex-1 flex flex-col lg:flex-row items-center gap-8 lg:gap-12 xl:gap-16">
           {/* ===== LEFT: Text Content ===== */}
           <div className="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left max-w-2xl lg:max-w-xl">
-            {/* Eyebrow */}
-            <motion.p
+            {/* Eyebrow + AI Plugin Readiness */}
+            <motion.div
               {...fadeUp(0.1)}
-              className="text-[#E9B949] text-xs sm:text-sm font-[Lato] font-semibold uppercase tracking-[0.2em] mb-4 md:mb-6"
+              className="mb-4 md:mb-6 flex flex-wrap items-center justify-center lg:justify-start gap-2.5"
             >
-              Recetario Vivo presenta
-            </motion.p>
+              <span className="text-[#E9B949] text-xs sm:text-sm font-[Lato] font-semibold uppercase tracking-[0.2em]">
+                Recetario Vivo presenta
+              </span>
+              <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium tracking-wider text-white/80 backdrop-blur-sm">
+                ChatGPT &amp; Claude MCP Ready
+              </span>
+            </motion.div>
 
             {/* Title */}
             <motion.h1
               {...fadeUp(0.2)}
               className={cn(
-                "font-[Raleway] font-extrabold tracking-tight text-white",
+                "font-[Raleway] font-extrabold tracking-tight text-[#FFF8EA]",
                 "text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl",
                 "leading-[1.05]"
               )}

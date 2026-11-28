@@ -1,0 +1,15 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "Recetario Vivo",
+  "name_for_model": "recetario_vivo",
+  "description_for_human": "Search bilingual Mexican budget-friendly recipes with MXN/USD costs and step-by-step pantry guidance.",
+  "description_for_model": "Search and retrieve bilingual (Spanish es-MX and English) budget-friendly recipes from Recetario Vivo by query, section, or slug, including ingredients, MXN/USD cost estimates, and instructions.",
+  "auth": { "type": "none" },
+  "api": {
+    "type": "openapi",
+    "url": "https://kupuri-recetario-vivo.vercel.app/api/openapi.json"
+  },
+  "logo_url": "https://kupuri-recetario-vivo.vercel.app/media/hero-mesa-viva.webp",
+  "contact_email": "hola@kupurimedia.com",
+  "legal_info_url": "https://kupuri-recetario-vivo.vercel.app/acerca"
+}
