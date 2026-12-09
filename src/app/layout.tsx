@@ -3,6 +3,7 @@ import { Raleway, Lato, Lora } from "next/font/google";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
+import { LanguageProvider } from "@/context/LanguageContext";
 import "./globals.css";
 
 const raleway = Raleway({
@@ -71,10 +72,12 @@ export default function RootLayout({
       className={`${raleway.variable} ${lato.variable} ${lora.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" style={{ fontFamily: "var(--font-lato)" }}>
-        <SiteHeader />
-        <main className="flex-1 pb-16 md:pb-0">{children}</main>
-        <SiteFooter />
-        <MobileBottomNav />
+        <LanguageProvider>
+          <SiteHeader />
+          <main className="flex-1 pb-16 md:pb-0">{children}</main>
+          <SiteFooter />
+          <MobileBottomNav />
+        </LanguageProvider>
       </body>
     </html>
   );

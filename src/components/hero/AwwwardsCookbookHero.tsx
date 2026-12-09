@@ -5,12 +5,14 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getFeaturedRecipes } from "@/data/recipes";
+import { useLang } from "@/context/LanguageContext";
 import HeroStatusChips from "./HeroStatusChips";
 import HeroVoiceDock from "./HeroVoiceDock";
 
 export default function AwwwardsCookbookHero() {
   const featured = getFeaturedRecipes();
   const prefersReduced = useReducedMotion();
+  const { isEn } = useLang();
 
   const fadeUp = (delay: number) =>
     prefersReduced
@@ -27,8 +29,12 @@ export default function AwwwardsCookbookHero() {
 
   return (
     <section
-      className="relative min-h-screen w-full bg-[#050505] overflow-hidden"
-      aria-label="Recetario Vivo: Come Bien con 70 Pesos al Día"
+      className="relative min-h-[calc(100vh-3.5rem)] w-full bg-[#050505] overflow-hidden"
+      aria-label={
+        isEn
+          ? "Recetario Vivo: Eat Well on $4 a Day"
+          : "Recetario Vivo: Come Bien con 70 Pesos al Día"
+      }
     >
       {/* Awwwards Editorial Backdrop: La Mesa Viva */}
       <div
@@ -37,7 +43,11 @@ export default function AwwwardsCookbookHero() {
       >
         <motion.img
           src="/media/hero-mesa-viva.webp"
-          alt="Mole negro, quesadillas de maíz azul, aguacate y salsa verde sobre piedra volcánica"
+          alt={
+            isEn
+              ? "Mole negro, blue corn quesadillas, avocado, and green salsa on volcanic stone"
+              : "Mole negro, quesadillas de maíz azul, aguacate y salsa verde sobre piedra volcánica"
+          }
           width={1376}
           height={768}
           initial={prefersReduced ? { scale: 1, opacity: 0.94 } : { scale: 1.04, opacity: 0 }}
@@ -49,7 +59,7 @@ export default function AwwwardsCookbookHero() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/35" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20 min-h-screen flex flex-col">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20 min-h-[calc(100vh-3.5rem)] flex flex-col">
         {/* Main content area — unobstructed food photography on the right */}
         <div className="flex-1 flex flex-col lg:flex-row items-center gap-8 lg:gap-12 xl:gap-16">
           {/* ===== LEFT: Text Content ===== */}
@@ -60,7 +70,7 @@ export default function AwwwardsCookbookHero() {
               className="mb-4 md:mb-6 flex flex-wrap items-center justify-center lg:justify-start gap-2.5"
             >
               <span className="text-[#E9B949] text-xs sm:text-sm font-[Lato] font-semibold uppercase tracking-[0.2em]">
-                Recetario Vivo presenta
+                {isEn ? "Recetario Vivo presents" : "Recetario Vivo presenta"}
               </span>
               <span className="rounded-full border border-white/15 bg-black/45 px-2.5 py-0.5 text-[11px] font-medium tracking-wider text-white/85 backdrop-blur-md">
                 ChatGPT &amp; Claude MCP Ready
@@ -76,9 +86,16 @@ export default function AwwwardsCookbookHero() {
                 "leading-[1.05] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]"
               )}
             >
-              Come Bien con{" "}
-              <span className="text-[#E9B949]">70 Pesos</span> al
-              D&iacute;a
+              {isEn ? (
+                <>
+                  Eat Well on <span className="text-[#E9B949]">$4</span> a Day
+                </>
+              ) : (
+                <>
+                  Come Bien con{" "}
+                  <span className="text-[#E9B949]">70 Pesos</span> al D&iacute;a
+                </>
+              )}
             </motion.h1>
 
             {/* Subtitle */}
@@ -89,9 +106,9 @@ export default function AwwwardsCookbookHero() {
                 "text-sm sm:text-base md:text-lg max-w-lg"
               )}
             >
-              Convierte un libro de cocina en una experiencia interactiva:
-              p&aacute;ginas animadas, recetas mexicanas guiadas y una voz que
-              cocina contigo.
+              {isEn
+                ? "Turn an open-license cookbook into a living culinary experience: animated flipbook pages, step-by-step recipes, and a hands-free voice assistant."
+                : "Convierte un libro de cocina en una experiencia interactiva: páginas animadas, recetas mexicanas guiadas y una voz que cocina contigo."}
             </motion.p>
 
             {/* CTA buttons */}
@@ -110,7 +127,7 @@ export default function AwwwardsCookbookHero() {
                   "shadow-lg shadow-[#C4472D]/30"
                 )}
               >
-                Explorar recetas
+                {isEn ? "Explore recipes" : "Explorar recetas"}
                 <ArrowRight className="w-4 h-4" />
               </Link>
 
@@ -124,7 +141,7 @@ export default function AwwwardsCookbookHero() {
                   "focus-visible:ring-2 focus-visible:ring-[#E9B949] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
                 )}
               >
-                Cocinar con voz
+                {isEn ? "Cook by voice" : "Cocinar con voz"}
               </Link>
             </motion.div>
 
@@ -137,20 +154,20 @@ export default function AwwwardsCookbookHero() {
                 <Link
                   key={recipe.slug}
                   href={`/recetas/${recipe.slug}`}
-                  className="rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 text-xs font-[Lato] text-white/80 backdrop-blur-md transition-colors hover:border-[#E9B949]/60 hover:text-[#FFF8EA]"
+                  className="rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 text-xs font-[Lato] text-white/85 backdrop-blur-md transition-colors hover:border-[#E9B949]/60 hover:text-[#FFF8EA]"
                 >
-                  {recipe.hero.shortTitleEsMx}
+                  {isEn ? recipe.titleEn : recipe.hero.shortTitleEsMx}
                 </Link>
               ))}
               <Link
                 href="/libro"
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3.5 py-1.5 text-white/65 text-xs font-[Lato]",
+                  "inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3.5 py-1.5 text-white/70 text-xs font-[Lato]",
                   "hover:text-white transition-colors duration-200"
                 )}
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                Abrir flipbook
+                {isEn ? "Open flipbook" : "Abrir flipbook"}
               </Link>
             </motion.div>
           </div>

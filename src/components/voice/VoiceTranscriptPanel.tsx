@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/context/LanguageContext";
 
 export interface TranscriptEntry {
   id: string;
@@ -20,8 +21,8 @@ export default function VoiceTranscriptPanel({
   className,
 }: VoiceTranscriptPanelProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { isEn } = useLang();
 
-  /* Auto-scroll to bottom when new entries arrive */
   useEffect(() => {
     const el = scrollRef.current;
     if (el) {
@@ -33,13 +34,15 @@ export default function VoiceTranscriptPanel({
     return (
       <div
         className={cn(
-          "flex items-center justify-center p-4 rounded-lg",
-          "bg-[#F8F1E4]/50 min-h-[120px]",
+          "flex items-center justify-center p-4 rounded-xl",
+          "bg-white/60 border border-[#EFE2C6] min-h-[120px]",
           className
         )}
       >
-        <p className="text-sm italic" style={{ color: "#A89B7E" }}>
-          El historial de voz aparecera aqui...
+        <p className="text-sm italic text-[#8B7355] text-center">
+          {isEn
+            ? "Your voice history will appear here..."
+            : "El historial de voz aparecerá aquí..."}
         </p>
       </div>
     );
@@ -49,8 +52,8 @@ export default function VoiceTranscriptPanel({
     <div
       ref={scrollRef}
       className={cn(
-        "flex flex-col gap-2 p-3 rounded-lg overflow-y-auto",
-        "bg-[#F8F1E4]/50 max-h-[300px] min-h-[120px]",
+        "flex flex-col gap-2.5 p-3 rounded-xl overflow-y-auto",
+        "bg-white/60 border border-[#EFE2C6] max-h-[300px] min-h-[120px]",
         className
       )}
     >
@@ -58,26 +61,35 @@ export default function VoiceTranscriptPanel({
         <div
           key={entry.id}
           className={cn(
-            "flex flex-col gap-0.5 px-3 py-2 rounded-lg max-w-[85%] text-sm",
+            "flex flex-col gap-0.5 px-3.5 py-2.5 rounded-xl max-w-[88%] text-sm",
             entry.role === "user"
               ? "self-end bg-[#7A2E22]/10 text-[#1F1B16]"
-              : "self-start bg-[#5E7C47]/10 text-[#1F1B16]"
+              : "self-start bg-[#5E7C47]/12 text-[#1F1B16]"
           )}
         >
           <span
-            className="text-xs font-semibold"
+            className="text-[11px] font-bold"
             style={{
               color: entry.role === "user" ? "#C4472D" : "#5E7C47",
             }}
           >
-            {entry.role === "user" ? "Tu:" : "Asistente:"}
+            {entry.role === "user"
+              ? isEn
+                ? "You:"
+                : "Tú:"
+              : isEn
+                ? "Assistant:"
+                : "Asistente:"}
           </span>
-          <span className="leading-snug">{entry.text}</span>
-          <span className="text-xs self-end mt-0.5" style={{ color: "#A89B7E" }}>
-            {new Date(entry.timestamp).toLocaleTimeString("es-MX", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
+          <span className="leading-relaxed whitespace-pre-line">{entry.text}</span>
+          <span className="text-[10px] self-end mt-0.5 text-[#8B7355]">
+            {new Date(entry.timestamp).toLocaleTimeString(
+              isEn ? "en-US" : "es-MX",
+              {
+                hour: "2-digit",
+                minute: "2-digit",
+              }
+            )}
           </span>
         </div>
       ))}

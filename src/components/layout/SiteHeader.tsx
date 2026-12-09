@@ -17,21 +17,23 @@ import {
   Home,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/context/LanguageContext";
 
 const navLinks = [
-  { href: "/libro", label: "Libro", icon: BookOpen },
-  { href: "/recetas", label: "Recetas", icon: ChefHat },
-  { href: "/ingredientes", label: "Ingredientes", icon: Leaf },
-  { href: "/tecnicas", label: "Técnicas", icon: Utensils },
-  { href: "/despensa", label: "Despensa", icon: ShoppingBasket },
-  { href: "/voz", label: "Voz", icon: Mic },
-  { href: "/acerca", label: "Acerca", icon: Info },
+  { href: "/libro", labelEs: "Libro", labelEn: "Book", icon: BookOpen },
+  { href: "/recetas", labelEs: "Recetas", labelEn: "Recipes", icon: ChefHat },
+  { href: "/ingredientes", labelEs: "Ingredientes", labelEn: "Ingredients", icon: Leaf },
+  { href: "/tecnicas", labelEs: "Técnicas", labelEn: "Techniques", icon: Utensils },
+  { href: "/despensa", labelEs: "Despensa", labelEn: "Pantry", icon: ShoppingBasket },
+  { href: "/voz", labelEs: "Voz", labelEn: "Voice", icon: Mic },
+  { href: "/acerca", labelEs: "Acerca", labelEn: "About", icon: Info },
 ];
 
 export default function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const { lang, setLang, isEn } = useLang();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
@@ -69,20 +71,21 @@ export default function SiteHeader() {
           {/* Logo */}
           <Link
             href="/"
-            className="group flex items-center gap-2 text-white no-underline"
+            className="group flex items-center gap-2 text-white no-underline shrink-0"
           >
             <span
-              className="text-lg font-bold tracking-[0.2em] uppercase transition-colors group-hover:text-[#E9B949]"
+              className="text-base sm:text-lg font-bold tracking-[0.18em] sm:tracking-[0.2em] uppercase transition-colors group-hover:text-[#E9B949]"
               style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
             >
               Recetario Vivo
             </span>
           </Link>
 
-          {/* Desktop nav */}
+          {/* Desktop nav + Language toggle */}
           <div className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href || pathname.startsWith(link.href + "/");
+              const isActive =
+                pathname === link.href || pathname.startsWith(link.href + "/");
               return (
                 <Link
                   key={link.href}
@@ -91,11 +94,11 @@ export default function SiteHeader() {
                     "relative px-3 py-2 text-sm font-medium tracking-wide transition-colors no-underline",
                     isActive
                       ? "text-[#E9B949]"
-                      : "text-white/70 hover:text-white"
+                      : "text-white/75 hover:text-white"
                   )}
                   style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
                 >
-                  {link.label}
+                  {isEn ? link.labelEn : link.labelEs}
                   {isActive && (
                     <motion.div
                       layoutId="nav-underline"
@@ -106,17 +109,94 @@ export default function SiteHeader() {
                 </Link>
               );
             })}
+
+            {/* ES | EN switcher */}
+            <div
+              className="ml-3 flex items-center rounded-full border border-white/15 bg-white/5 p-0.5"
+              role="group"
+              aria-label={isEn ? "Language switcher" : "Selector de idioma"}
+            >
+              <button
+                type="button"
+                onClick={() => setLang("es")}
+                aria-pressed={lang === "es"}
+                className={cn(
+                  "px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wider transition-colors",
+                  lang === "es"
+                    ? "bg-[#E9B949] text-[#050505]"
+                    : "text-white/65 hover:text-white"
+                )}
+              >
+                ES
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang("en")}
+                aria-pressed={lang === "en"}
+                className={cn(
+                  "px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wider transition-colors",
+                  lang === "en"
+                    ? "bg-[#E9B949] text-[#050505]"
+                    : "text-white/65 hover:text-white"
+                )}
+              >
+                EN
+              </button>
+            </div>
           </div>
 
-          {/* Mobile hamburger */}
-          <button
-            type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden flex items-center justify-center w-10 h-10 text-white hover:text-[#E9B949] transition-colors"
-            aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
-          >
-            {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          {/* Mobile right controls: compact ES|EN + hamburger */}
+          <div className="flex md:hidden items-center gap-2">
+            <div
+              className="flex items-center rounded-full border border-white/15 bg-white/5 p-0.5"
+              role="group"
+              aria-label={isEn ? "Language switcher" : "Selector de idioma"}
+            >
+              <button
+                type="button"
+                onClick={() => setLang("es")}
+                aria-pressed={lang === "es"}
+                className={cn(
+                  "px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider transition-colors",
+                  lang === "es"
+                    ? "bg-[#E9B949] text-[#050505]"
+                    : "text-white/65"
+                )}
+              >
+                ES
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang("en")}
+                aria-pressed={lang === "en"}
+                className={cn(
+                  "px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider transition-colors",
+                  lang === "en"
+                    ? "bg-[#E9B949] text-[#050505]"
+                    : "text-white/65"
+                )}
+              >
+                EN
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="flex items-center justify-center w-10 h-10 text-white hover:text-[#E9B949] transition-colors"
+              aria-label={
+                mobileOpen
+                  ? isEn
+                    ? "Close menu"
+                    : "Cerrar menú"
+                  : isEn
+                    ? "Open menu"
+                    : "Abrir menú"
+              }
+            >
+              {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </nav>
       </header>
 
@@ -124,7 +204,6 @@ export default function SiteHeader() {
       <AnimatePresence>
         {mobileOpen && (
           <>
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -134,48 +213,48 @@ export default function SiteHeader() {
               onClick={() => setMobileOpen(false)}
             />
 
-            {/* Sheet */}
             <motion.div
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 300 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-72 bg-[#050505] shadow-2xl md:hidden"
+              className="fixed top-0 right-0 bottom-0 z-50 w-72 bg-[#050505] shadow-2xl md:hidden flex flex-col"
             >
               <div className="flex items-center justify-between p-4 border-b border-white/10">
                 <span
                   className="text-sm font-bold tracking-[0.2em] uppercase text-[#E9B949]"
                   style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
                 >
-                  Menú
+                  {isEn ? "Menu" : "Menú"}
                 </span>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center justify-center w-10 h-10 text-white/70 hover:text-white transition-colors"
-                  aria-label="Cerrar menú"
+                  aria-label={isEn ? "Close menu" : "Cerrar menú"}
                 >
                   <X size={20} />
                 </button>
               </div>
 
-              <div className="flex flex-col py-4">
+              <div className="flex flex-col py-4 flex-1 overflow-y-auto">
                 <Link
                   href="/"
                   className={cn(
                     "flex items-center gap-3 px-6 py-3 text-sm font-medium transition-colors no-underline",
                     pathname === "/"
                       ? "text-[#E9B949] bg-white/5"
-                      : "text-white/70 hover:text-white hover:bg-white/5"
+                      : "text-white/75 hover:text-white hover:bg-white/5"
                   )}
                   style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
                 >
                   <Home size={18} />
-                  Inicio
+                  {isEn ? "Home" : "Inicio"}
                 </Link>
                 {navLinks.map((link) => {
                   const Icon = link.icon;
-                  const isActive = pathname === link.href || pathname.startsWith(link.href + "/");
+                  const isActive =
+                    pathname === link.href || pathname.startsWith(link.href + "/");
                   return (
                     <Link
                       key={link.href}
@@ -184,21 +263,53 @@ export default function SiteHeader() {
                         "flex items-center gap-3 px-6 py-3 text-sm font-medium transition-colors no-underline",
                         isActive
                           ? "text-[#E9B949] bg-white/5"
-                          : "text-white/70 hover:text-white hover:bg-white/5"
+                          : "text-white/75 hover:text-white hover:bg-white/5"
                       )}
                       style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
                     >
                       <Icon size={18} />
-                      {link.label}
+                      {isEn ? link.labelEn : link.labelEs}
                     </Link>
                   );
                 })}
               </div>
 
-              <div className="absolute bottom-8 left-6 right-6">
-                <p className="text-[10px] text-white/30 leading-relaxed">
-                  Basado en Good and Cheap de Leanne Brown.
-                  CC BY-NC-SA 4.0.
+              <div className="p-6 border-t border-white/10">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs text-white/50">
+                    {isEn ? "Language" : "Idioma"}
+                  </span>
+                  <div className="flex items-center rounded-full border border-white/15 bg-white/5 p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setLang("es")}
+                      className={cn(
+                        "px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors",
+                        lang === "es"
+                          ? "bg-[#E9B949] text-[#050505]"
+                          : "text-white/65"
+                      )}
+                    >
+                      ES
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLang("en")}
+                      className={cn(
+                        "px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors",
+                        lang === "en"
+                          ? "bg-[#E9B949] text-[#050505]"
+                          : "text-white/65"
+                      )}
+                    >
+                      EN
+                    </button>
+                  </div>
+                </div>
+                <p className="text-[10px] text-white/35 leading-relaxed">
+                  {isEn
+                    ? "Based on Good and Cheap by Leanne Brown. CC BY-NC-SA 4.0."
+                    : "Basado en Good and Cheap de Leanne Brown. CC BY-NC-SA 4.0."}
                 </p>
               </div>
             </motion.div>

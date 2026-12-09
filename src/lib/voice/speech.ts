@@ -14,16 +14,16 @@ export function speak(text: string, lang = "es-MX"): void {
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = lang;
-  utterance.rate = 0.9;
+  utterance.rate = 0.94;
   utterance.pitch = 1;
 
-  // Try to find a Spanish voice
+  const prefix = lang.toLowerCase().startsWith("en") ? "en" : "es";
   const voices = window.speechSynthesis.getVoices();
-  const spanishVoice = voices.find(
-    (v) => v.lang === "es-MX" || v.lang.startsWith("es")
-  );
-  if (spanishVoice) {
-    utterance.voice = spanishVoice;
+  const preferredVoice =
+    voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase()) ??
+    voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+  if (preferredVoice) {
+    utterance.voice = preferredVoice;
   }
 
   currentUtterance = utterance;

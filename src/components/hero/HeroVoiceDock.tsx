@@ -4,9 +4,11 @@ import Link from "next/link";
 import { Mic } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/context/LanguageContext";
 
 export default function HeroVoiceDock() {
   const prefersReduced = useReducedMotion();
+  const { isEn } = useLang();
 
   return (
     <motion.div
@@ -29,7 +31,6 @@ export default function HeroVoiceDock() {
           "focus-visible:ring-2 focus-visible:ring-[#C4472D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
         )}
       >
-        {/* Pulsing mic icon */}
         <span className="relative flex items-center justify-center">
           <span
             className={cn(
@@ -43,13 +44,14 @@ export default function HeroVoiceDock() {
           </span>
         </span>
 
-        {/* Text */}
         <span className="flex flex-col items-start">
-          <span className="text-white/50 text-[10px] font-[Lato] uppercase tracking-wider leading-none mb-0.5">
-            Prueba decir
+          <span className="text-white/55 text-[10px] font-[Lato] uppercase tracking-wider leading-none mb-0.5">
+            {isEn ? "Try saying" : "Prueba decir"}
           </span>
           <span className="text-white/90 text-sm font-[Lato] font-medium leading-tight">
-            &ldquo;Busca recetas con huevo&rdquo;
+            {isEn
+              ? "“Search lentil recipes”"
+              : "“Busca recetas con huevo”"}
           </span>
         </span>
       </Link>
