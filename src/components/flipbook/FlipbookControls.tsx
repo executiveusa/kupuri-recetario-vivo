@@ -4,6 +4,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import PageTurnSoundToggle from "./PageTurnSoundToggle";
+import { useLang } from "@/context/LanguageContext";
 
 export interface FlipbookControlsProps {
   currentPage: number;
@@ -20,6 +21,7 @@ export default function FlipbookControls({
   onNext,
   className,
 }: FlipbookControlsProps) {
+  const { isEn } = useLang();
   const isFirst = currentPage <= 0;
   const isLast = currentPage >= totalPages - 1;
 
@@ -27,15 +29,15 @@ export default function FlipbookControls({
     <div
       className={cn(
         "flex items-center justify-center gap-4 py-3 px-4 rounded-xl",
-        "bg-[#1F1B16]/80 backdrop-blur-sm",
+        "bg-[#1F1B16]/80 backdrop-blur-sm border border-white/10",
         className
       )}
     >
-      {/* Previous button */}
       <button
+        type="button"
         onClick={onPrev}
         disabled={isFirst}
-        aria-label="Pagina anterior"
+        aria-label={isEn ? "Previous page" : "Página anterior"}
         className={cn(
           "flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200",
           isFirst
@@ -46,8 +48,7 @@ export default function FlipbookControls({
         <ChevronLeft className="w-5 h-5" />
       </button>
 
-      {/* Page display */}
-      <div className="flex items-center gap-2 min-w-[120px] justify-center">
+      <div className="flex items-center gap-2 min-w-[96px] justify-center">
         <span
           className="text-sm font-medium tabular-nums"
           style={{ color: "#E9B949" }}
@@ -57,19 +58,16 @@ export default function FlipbookControls({
         <span className="text-xs" style={{ color: "#A89B7E" }}>
           /
         </span>
-        <span
-          className="text-sm tabular-nums"
-          style={{ color: "#A89B7E" }}
-        >
+        <span className="text-sm tabular-nums" style={{ color: "#A89B7E" }}>
           {totalPages}
         </span>
       </div>
 
-      {/* Next button */}
       <button
+        type="button"
         onClick={onNext}
         disabled={isLast}
-        aria-label="Siguiente pagina"
+        aria-label={isEn ? "Next page" : "Siguiente página"}
         className={cn(
           "flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200",
           isLast
@@ -80,10 +78,8 @@ export default function FlipbookControls({
         <ChevronRight className="w-5 h-5" />
       </button>
 
-      {/* Separator */}
       <div className="w-px h-6 bg-white/20 mx-1" />
 
-      {/* Sound toggle */}
       <PageTurnSoundToggle />
     </div>
   );

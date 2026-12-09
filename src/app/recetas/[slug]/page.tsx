@@ -21,6 +21,9 @@ import {
 import { getRecipeBySlug } from "@/data/recipes";
 import LicenseAttribution from "@/components/license/LicenseAttribution";
 import { cn } from "@/lib/utils";
+import { formatPerServing, formatTotalCost } from "@/lib/currency";
+import { getRecipeImage } from "@/lib/media";
+import { useLang } from "@/context/LanguageContext";
 
 type ViewMode = "libro" | "cocinar";
 
@@ -51,6 +54,8 @@ export default function RecipeDetailPage() {
   const params = useParams();
   const slug = typeof params.slug === "string" ? params.slug : "";
   const recipe = getRecipeBySlug(slug);
+  const { lang, isEn } = useLang();
+
   const [mode, setMode] = useState<ViewMode>("libro");
   const [checkedIngredients, setCheckedIngredients] = useState<Set<number>>(
     new Set()
@@ -67,16 +72,18 @@ export default function RecipeDetailPage() {
           className="text-2xl font-bold text-[var(--color-ink)] mb-2"
           style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
         >
-          Receta no encontrada
+          {isEn ? "Recipe not found" : "Receta no encontrada"}
         </h1>
-        <p className="text-[var(--color-ink)]/50 mb-6">
-          No pudimos encontrar la receta que buscas.
+        <p className="text-[var(--color-ink)]/55 mb-6">
+          {isEn
+            ? "We could not find the recipe you are looking for."
+            : "No pudimos encontrar la receta que buscas."}
         </p>
         <Link
           href="/recetas"
           className="px-5 py-2.5 rounded-full bg-[var(--color-tomato)] text-white text-sm font-medium hover:bg-[var(--color-chile)] transition-colors no-underline"
         >
-          Ver todas las recetas
+          {isEn ? "View all recipes" : "Ver todas las recetas"}
         </Link>
       </div>
     );
@@ -107,112 +114,116 @@ export default function RecipeDetailPage() {
     return acc;
   }, 0);
 
-  const accentBg: Record<string, string> = {
-    tomato: "bg-[#C4472D]",
-    corn: "bg-[#E9B949]",
-    herb: "bg-[#5E7C47]",
-    chile: "bg-[#7A2E22]",
-    paper: "bg-[#F8F1E4]",
-  };
+  const imgSrc = getRecipeImage(recipe);
+  const title = isEn ? recipe.titleEn : recipe.titleEsMx;
+  const commentary = isEn ? recipe.commentaryEn : recipe.commentaryEsMx;
+  const yieldText = isEn ? recipe.yieldEn : recipe.yieldEsMx;
+  const perServing = formatPerServing(recipe, lang);
+  const totalCost = formatTotalCost(recipe, lang);
 
   return (
     <div className="min-h-screen bg-[var(--color-cream)]">
-      {/* Hero banner */}
-      <div
-        className={cn(
-          "relative overflow-hidden",
-          accentBg[recipe.hero.colorAccent] || "bg-[#C4472D]"
-        )}
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-transparent" />
-        <div className="relative mx-auto max-w-4xl px-4 sm:px-6 py-10 sm:py-16">
+      {/* Editorial Food Photography Hero Banner */}
+      <div className="relative overflow-hidden bg-[#050505]">
+        <img
+          src={imgSrc}
+          alt={title}
+          className="absolute inset-0 h-full w-full object-cover opacity-75"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050505]/95 via-[#050505]/65 to-[#050505]/45" />
+
+        <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 py-12 sm:py-18">
           {/* Back link */}
           <Link
             href="/recetas"
-            className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white transition-colors no-underline mb-6"
+            className="inline-flex items-center gap-2 text-sm text-white/80 hover:text-[#E9B949] transition-colors no-underline mb-6"
           >
             <ArrowLeft size={16} />
             <span style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}>
-              Recetas
+              {isEn ? "All Recipes" : "Recetas"}
             </span>
           </Link>
 
           <h1
-            className="text-3xl sm:text-5xl font-bold text-white mb-3 leading-tight"
+            className="text-3xl sm:text-5xl font-extrabold text-[#FFF8EA] mb-3 leading-tight drop-shadow"
             style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
           >
-            {recipe.titleEsMx}
+            {title}
           </h1>
 
           <p
-            className="text-lg text-white/80 max-w-2xl leading-relaxed"
+            className="text-base sm:text-lg text-white/85 max-w-2xl leading-relaxed"
             style={{ fontFamily: "var(--font-lora), Lora, serif" }}
           >
-            {recipe.hero.oneLineHookEsMx}
+            {isEn ? recipe.commentaryEn : recipe.hero.oneLineHookEsMx}
           </p>
 
           {/* Meta pills */}
-          <div className="flex flex-wrap items-center gap-3 mt-6">
-            {recipe.costPerServingMxn && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-white text-sm backdrop-blur-sm">
+          <div className="flex flex-wrap items-center gap-2.5 mt-6">
+            {perServing && (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E9B949] text-[#1F1B16] text-xs sm:text-sm font-bold shadow-sm">
                 <DollarSign size={14} />
-                ${recipe.costPerServingMxn} MXN/porción
+                {perServing}
               </span>
             )}
             {totalTime > 0 && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-white text-sm backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-white text-xs sm:text-sm backdrop-blur-md">
                 <Clock size={14} />
                 {formatTimer(totalTime)}
               </span>
             )}
-            {recipe.yieldEsMx && (
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-white text-sm backdrop-blur-sm">
+            {yieldText && (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-white text-xs sm:text-sm backdrop-blur-md">
                 <Users size={14} />
-                {recipe.yieldEsMx}
+                {yieldText}
               </span>
             )}
           </div>
         </div>
       </div>
 
-      {/* Mode toggle */}
+      {/* Mode toggle bar */}
       <div className="sticky top-14 z-20 bg-white/95 backdrop-blur-md border-b border-[var(--color-parchment)] shadow-sm">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 flex items-center gap-1 py-2">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 flex items-center gap-1.5 py-2">
           <button
+            type="button"
             onClick={() => setMode("libro")}
             className={cn(
-              "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+              "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all",
               mode === "libro"
-                ? "bg-[var(--color-ink)] text-white shadow-md"
-                : "text-[var(--color-ink)]/50 hover:bg-[var(--color-paper)]"
+                ? "bg-[var(--color-ink)] text-white shadow-sm"
+                : "text-[var(--color-ink)]/60 hover:bg-[var(--color-paper)]"
             )}
             style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
           >
             <BookOpen size={16} />
-            Modo Libro
+            {isEn ? "Book Mode" : "Modo Libro"}
           </button>
           <button
+            type="button"
             onClick={() => setMode("cocinar")}
             className={cn(
-              "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+              "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all",
               mode === "cocinar"
-                ? "bg-[var(--color-tomato)] text-white shadow-md"
-                : "text-[var(--color-ink)]/50 hover:bg-[var(--color-paper)]"
+                ? "bg-[var(--color-tomato)] text-white shadow-sm"
+                : "text-[var(--color-ink)]/60 hover:bg-[var(--color-paper)]"
             )}
             style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
           >
             <Flame size={16} />
-            Modo Cocinar
+            {isEn ? "Cook Mode" : "Modo Cocinar"}
           </button>
 
           {/* Voice button */}
           <div className="ml-auto">
             <Link
               href={`/voz?receta=${recipe.slug}`}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[var(--color-ink)]/50 hover:bg-[var(--color-paper)] transition-all no-underline"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-[var(--color-tomato)] hover:bg-[var(--color-paper)] transition-all no-underline"
             >
               <Mic size={16} />
-              <span className="hidden sm:inline">Cocinar con voz</span>
+              <span className="hidden sm:inline">
+                {isEn ? "Cook by voice" : "Cocinar con voz"}
+              </span>
             </Link>
           </div>
         </div>
@@ -224,20 +235,19 @@ export default function RecipeDetailPage() {
           {mode === "libro" ? (
             <motion.div
               key="libro"
-              initial={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
+              exit={{ opacity: 0, x: 16 }}
               transition={{ duration: 0.2 }}
             >
-              {/* Reading mode: beautiful recipe layout */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {/* Commentary */}
                 <div className="md:col-span-3">
                   <p
-                    className="text-lg text-[var(--color-ink)]/70 leading-relaxed italic"
+                    className="text-lg text-[var(--color-ink)]/75 leading-relaxed italic"
                     style={{ fontFamily: "var(--font-lora), Lora, serif" }}
                   >
-                    {recipe.commentaryEsMx}
+                    {commentary}
                   </p>
                 </div>
 
@@ -247,40 +257,43 @@ export default function RecipeDetailPage() {
                     className="text-sm font-bold tracking-widest uppercase text-[var(--color-tomato)] mb-4"
                     style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
                   >
-                    Ingredientes
+                    {isEn ? "Ingredients" : "Ingredientes"}
                   </h2>
-                  <ul className="space-y-2">
+                  <ul className="space-y-2.5">
                     {recipe.ingredients.map((ing, i) => (
                       <li
                         key={i}
-                        className="text-sm text-[var(--color-ink)]/70 leading-relaxed"
+                        className="text-sm text-[var(--color-ink)]/80 leading-relaxed flex items-start gap-2"
                         style={{ fontFamily: "var(--font-lora), Lora, serif" }}
                       >
-                        {ing.amount && (
-                          <span className="font-semibold text-[var(--color-ink)]">
-                            {ing.amount}
-                          </span>
-                        )}{" "}
-                        {ing.esMx.replace(ing.amount || "", "").trim() || ing.esMx}
+                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[var(--color-tomato)] shrink-0" />
+                        <span>{isEn ? ing.originalEn : ing.esMx}</span>
                       </li>
                     ))}
                   </ul>
 
                   {/* Cost box */}
-                  {recipe.totalCostMxn && (
+                  {totalCost && (
                     <div className="mt-6 p-4 rounded-xl bg-[var(--color-paper)] border border-[var(--color-parchment)]">
-                      <p className="text-xs font-bold tracking-widest uppercase text-[var(--color-ink)]/40 mb-1" style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}>
-                        Costo Total
+                      <p
+                        className="text-xs font-bold tracking-widest uppercase text-[var(--color-ink)]/50 mb-1"
+                        style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
+                      >
+                        {isEn ? "Total Cost" : "Costo Total"}
                       </p>
                       <p className="text-2xl font-bold text-[var(--color-ink)]">
-                        ${recipe.totalCostMxn}{" "}
-                        <span className="text-sm font-normal text-[var(--color-ink)]/40">
-                          MXN
-                        </span>
+                        {totalCost.primary}
                       </p>
-                      <p className="text-xs text-[var(--color-ink)]/40 mt-1">
-                        Aprox. USD ${recipe.totalCostUsd}
-                      </p>
+                      {totalCost.secondary && (
+                        <p className="text-xs text-[var(--color-ink)]/55 mt-1">
+                          {totalCost.secondary}
+                        </p>
+                      )}
+                      {perServing && (
+                        <p className="text-xs font-semibold text-[var(--color-herb)] mt-2">
+                          {perServing}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
@@ -291,7 +304,7 @@ export default function RecipeDetailPage() {
                     className="text-sm font-bold tracking-widest uppercase text-[var(--color-tomato)] mb-4"
                     style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
                   >
-                    Preparación
+                    {isEn ? "Preparation" : "Preparación"}
                   </h2>
                   <ol className="space-y-6">
                     {recipe.steps.map((step) => (
@@ -304,17 +317,17 @@ export default function RecipeDetailPage() {
                         </span>
                         <div className="flex-1">
                           <p
-                            className="text-[var(--color-ink)]/80 leading-relaxed"
+                            className="text-[var(--color-ink)]/85 leading-relaxed"
                             style={{ fontFamily: "var(--font-lora), Lora, serif" }}
                           >
-                            {step.textEsMx}
+                            {isEn ? step.textEn : step.textEsMx}
                           </p>
                           {step.timers && step.timers.length > 0 && (
                             <div className="flex flex-wrap gap-2 mt-2">
                               {step.timers.map((timer, ti) => (
                                 <span
                                   key={ti}
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--color-corn)]/15 text-[var(--color-ink)]/60 text-xs"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[var(--color-corn)]/20 text-[var(--color-ink)]/75 text-xs font-medium"
                                 >
                                   <Clock size={11} />
                                   {timer.label}: {formatTimer(timer.seconds)}
@@ -331,10 +344,10 @@ export default function RecipeDetailPage() {
                   {recipe.tips.length > 0 && (
                     <div className="mt-8 space-y-3">
                       <h2
-                        className="text-sm font-bold tracking-widest uppercase text-[var(--color-corn)] mb-3"
+                        className="text-sm font-bold tracking-widest uppercase text-[#B8841E] mb-3"
                         style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
                       >
-                        Consejos
+                        {isEn ? "Kitchen Tips" : "Consejos"}
                       </h2>
                       {recipe.tips.map((tip, i) => {
                         const Icon = tipIcons[tip.type] || Lightbulb;
@@ -342,16 +355,16 @@ export default function RecipeDetailPage() {
                           <div
                             key={i}
                             className={cn(
-                              "flex gap-3 p-3 rounded-lg border",
+                              "flex gap-3 p-3.5 rounded-xl border",
                               tipColors[tip.type]
                             )}
                           >
-                            <Icon size={16} className="flex-shrink-0 mt-0.5 opacity-60" />
+                            <Icon size={16} className="flex-shrink-0 mt-0.5 opacity-70" />
                             <p
                               className="text-sm leading-relaxed"
                               style={{ fontFamily: "var(--font-lora), Lora, serif" }}
                             >
-                              {tip.textEsMx}
+                              {isEn ? tip.textEn : tip.textEsMx}
                             </p>
                           </div>
                         );
@@ -364,12 +377,11 @@ export default function RecipeDetailPage() {
           ) : (
             <motion.div
               key="cocinar"
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
+              exit={{ opacity: 0, x: -16 }}
               transition={{ duration: 0.2 }}
             >
-              {/* Cooking mode: interactive checklists */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {/* Ingredients checklist */}
                 <div>
@@ -377,11 +389,12 @@ export default function RecipeDetailPage() {
                     className="text-sm font-bold tracking-widest uppercase text-[var(--color-tomato)] mb-4"
                     style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
                   >
-                    Ingredientes
+                    {isEn ? "Ingredients" : "Ingredientes"}
                   </h2>
                   <div className="space-y-1">
                     {recipe.ingredients.map((ing, i) => (
                       <button
+                        type="button"
                         key={i}
                         onClick={() => toggleIngredient(i)}
                         className={cn(
@@ -407,19 +420,20 @@ export default function RecipeDetailPage() {
                           className={cn(
                             "text-sm transition-all",
                             checkedIngredients.has(i)
-                              ? "line-through text-[var(--color-ink)]/30"
-                              : "text-[var(--color-ink)]/70"
+                              ? "line-through text-[var(--color-ink)]/35"
+                              : "text-[var(--color-ink)]/80"
                           )}
                         >
-                          {ing.esMx}
+                          {isEn ? ing.originalEn : ing.esMx}
                         </span>
                       </button>
                     ))}
                   </div>
 
-                  <p className="text-xs text-[var(--color-ink)]/30 mt-4">
-                    {checkedIngredients.size} de {recipe.ingredients.length}{" "}
-                    ingredientes listos
+                  <p className="text-xs text-[var(--color-ink)]/45 mt-4">
+                    {checkedIngredients.size}{" "}
+                    {isEn ? "of" : "de"} {recipe.ingredients.length}{" "}
+                    {isEn ? "ingredients ready" : "ingredientes listos"}
                   </p>
                 </div>
 
@@ -429,13 +443,14 @@ export default function RecipeDetailPage() {
                     className="text-sm font-bold tracking-widest uppercase text-[var(--color-tomato)] mb-4"
                     style={{ fontFamily: "var(--font-raleway), Raleway, sans-serif" }}
                   >
-                    Pasos
+                    {isEn ? "Steps" : "Pasos"}
                   </h2>
                   <div className="space-y-4">
                     {recipe.steps.map((step) => {
                       const isDone = completedSteps.has(step.order);
                       return (
                         <button
+                          type="button"
                           key={step.order}
                           onClick={() => toggleStep(step.order)}
                           className={cn(
@@ -461,37 +476,36 @@ export default function RecipeDetailPage() {
                               className={cn(
                                 "leading-relaxed transition-all",
                                 isDone
-                                  ? "text-[var(--color-ink)]/30 line-through"
-                                  : "text-[var(--color-ink)]/80"
+                                  ? "text-[var(--color-ink)]/35 line-through"
+                                  : "text-[var(--color-ink)]/85"
                               )}
                               style={{ fontFamily: "var(--font-lora), Lora, serif" }}
                             >
-                              {step.textEsMx}
+                              {isEn ? step.textEn : step.textEsMx}
                             </p>
-                            {step.timers &&
-                              step.timers.length > 0 &&
-                              !isDone && (
-                                <div className="flex flex-wrap gap-2 mt-2">
-                                  {step.timers.map((timer, ti) => (
-                                    <span
-                                      key={ti}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--color-tomato)]/10 text-[var(--color-tomato)] text-xs font-medium"
-                                    >
-                                      <Clock size={11} />
-                                      {timer.label}: {formatTimer(timer.seconds)}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
+                            {step.timers && step.timers.length > 0 && !isDone && (
+                              <div className="flex flex-wrap gap-2 mt-2">
+                                {step.timers.map((timer, ti) => (
+                                  <span
+                                    key={ti}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--color-tomato)]/10 text-[var(--color-tomato)] text-xs font-medium"
+                                  >
+                                    <Clock size={11} />
+                                    {timer.label}: {formatTimer(timer.seconds)}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </button>
                       );
                     })}
                   </div>
 
-                  <p className="text-xs text-[var(--color-ink)]/30 mt-4">
-                    {completedSteps.size} de {recipe.steps.length} pasos
-                    completados
+                  <p className="text-xs text-[var(--color-ink)]/45 mt-4">
+                    {completedSteps.size} {isEn ? "of" : "de"}{" "}
+                    {recipe.steps.length}{" "}
+                    {isEn ? "steps completed" : "pasos completados"}
                   </p>
                 </div>
               </div>
